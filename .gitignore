@@ -1,0 +1,14 @@
+# Environment Variables (contains API keys)
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual Environment
+rag_env/
+venv/
+env/
