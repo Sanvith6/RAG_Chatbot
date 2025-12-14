@@ -1,24 +1,22 @@
-from openai import OpenAI
+import google.generativeai as genai
 from typing import List, Dict
 from config import Config
 
 class LLMInterface:
-    """Interface for interacting with Language Models."""
+    """Interface for interacting with Language Models (Gemini)."""
     
     def __init__(self, api_key: str = None, model: str = None):
-        self.api_key = api_key or Config.OPENAI_API_KEY
+        self.api_key = api_key or Config.GEMINI_API_KEY
         self.model = model or Config.LLM_MODEL
         
-        # Initialize OpenAI client with minimal configuration
-        try:
-            self.client = OpenAI(
-                api_key=self.api_key,
-                timeout=30.0
-            )
-        except Exception as e:
-            print(f"Error initializing OpenAI client: {e}")
-            # Fallback initialization
-            self.client = OpenAI(api_key=self.api_key)
+        # Configure Gemini
+        if not self.api_key:
+            print("Warning: GEMINI_API_KEY is not set.")
+        else:
+            try:
+                genai.configure(api_key=self.api_key)
+            except Exception as e:
+                print(f"Error configuring Gemini client: {e}")
     
     def construct_prompt(self, query: str, retrieved_chunks: List[Dict]) -> str:
         """Construct a prompt with retrieved context."""
@@ -45,17 +43,22 @@ Answer:"""
     def generate_response(self, prompt: str) -> str:
         """Generate response using the LLM."""
         try:
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {"role": "system", "content": "You are a helpful assistant that answers questions based only on the provided context. Do not use external knowledge."},
-                    {"role": "user", "content": prompt}
-                ],
-                max_tokens=Config.MAX_TOKENS,
+            model = genai.GenerativeModel(self.model)
+            
+            # Prepend system instruction as Gemini doesn't use system roles in the same way as OpenAI Chat
+            full_prompt = f"You are a helpful assistant that answers questions based only on the provided context. Do not use external knowledge.\n\n{prompt}"
+            
+            generation_config = genai.types.GenerationConfig(
+                max_output_tokens=Config.MAX_TOKENS,
                 temperature=Config.TEMPERATURE
             )
+
+            response = model.generate_content(
+                full_prompt,
+                generation_config=generation_config
+            )
             
-            return response.choices[0].message.content.strip()
+            return response.text.strip()
         
         except Exception as e:
             return f"Error generating response: {str(e)}"

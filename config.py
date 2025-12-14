@@ -4,8 +4,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 class Config:
-    # OpenAI Configuration
-    OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
+    # Gemini Configuration
+    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
     
     # Embedding Model Configuration
     EMBEDDING_MODEL = 'all-MiniLM-L6-v2'
@@ -24,6 +24,6 @@ class Config:
     SUPPORTED_FORMATS = ['.txt', '.md', '.pdf']
     
     # LLM Configuration
-    LLM_MODEL = 'gpt-3.5-turbo'
+    LLM_MODEL = 'gemini-2.0-flash'
     MAX_TOKENS = 1000
     TEMPERATURE = 0.1

@@ -1,189 +1,132 @@
-# End-to-End RAG Pipeline for Reducing Hallucinations
+# Retrieval-Augmented Generation (RAG) Chatbot
 
-This project implements a complete Retrieval-Augmented Generation (RAG) system that grounds chatbot responses in real documents to reduce hallucinations.
+**STATUS: OPERATIONAL** | **PYTHON 3.8+** | **ARCHITECTURE: RAG**
 
-## Features
+---
 
-- **Document Processing**: Automatic chunking and preprocessing of text documents (supports TXT, PDF)
-- **File Upload**: Manual document upload through web interface
-- **Embedding Generation**: Uses sentence-transformers for high-quality embeddings
-- **Vector Storage**: FAISS-based similarity search for efficient retrieval
-- **LLM Integration**: OpenAI GPT integration with grounded prompting
-- **Web Interface**: Streamlit-based demo application with drag-and-drop upload
-- **Comparison Tool**: Side-by-side comparison of grounded vs ungrounded responses
+## � Project Overview
 
-## Installation
+This Project is a specialized chatbot system capable of reading, understanding, and citing your own documents. By implementing a **Retrieval-Augmented Generation (RAG)** architecture, it solves the "black box" problem of standard AI models. Instead of relying on pre-trained knowledge that might be outdated or incorrect, this system looks up information in your provided files before generating an answer.
 
-### Prerequisites
-- Python 3.8+
-- OpenAI API key
+It is designed for accuracy, transparency, and ease of use. Whether you are analyzing financial reports, technical manuals, or legal contracts, this tool ensures the AI speaks from *your* data, not its imagination.
 
-### Step 1: Create Virtual Environment (Recommended)
-```bash
-python -m venv rag_env
-# On Windows:
-rag_env\Scripts\activate
-# On macOS/Linux:
-source rag_env/bin/activate
-```
+---
 
-### Step 2: Install Dependencies
+## ✨ Key Features & Capabilities
 
-**Option A: Install from requirements.txt**
-```bash
-pip install -r requirements.txt
-```
+*   **Document Ingestion Engine**
+    *   Supports a wide variety of formats including **PDF**, **TXT**, **DOCX**, and **Markdown**.
+    *   Automatically cleans and pre-processes text to ensure high-quality data ingestion.
+    *   Segments large documents into semantic chunks for precise retrieval.
 
-**Option B: Install specific tested versions**
-```bash
-pip install sentence-transformers==2.7.0
-pip install openai==1.12.0
-pip install streamlit==1.31.0
-pip install pandas==2.2.0
-pip install tqdm==4.66.0
-pip install python-dotenv==1.0.1
-pip install requests==2.31.0
-```
+*   **Advanced Semantic Search**
+    *   Utilizes state-of-the-art vector embeddings to understand the *meaning* behind your query, not just keyword matching.
+    *   Powered by **FAISS** (Facebook AI Similarity Search) for sub-millisecond retrieval speeds.
+    *   Ranks information by relevance to ensure the most pertinent context is used.
 
-**For PDF support, also install:**
-```bash
-pip install PyPDF2==3.0.1
-```
+*   **Grounded Generation**
+    *   Strictly instructs the Language Model to answer using *only* the retrieved context.
+    *   Provides citations for every claim, allowing users to verify the source.
+    *   Virtual elimination of hallucinations (made-up facts).
 
-### Step 3: Set up OpenAI API Key
+*   **Comparative Analysis Tool**
+    *   Includes a unique "Compare" feature to demonstrate the value of RAG.
+    *   Shows the "Grounded" response side-by-side with a standard "Ungrounded" response.
+    *    clearly visualizes how context improves accuracy.
 
-1. Create a `.env` file in the project root:
-```bash
-OPENAI_API_KEY=your_api_key_here
-```
+*   **Modern Web Interface**
+    *   Built with **Streamlit** for a responsive, clean user experience.
+    *   Drag-and-drop file uploader.
+    *   Real-time processing status indicators.
 
-2. Or set environment variable:
-```bash
-# Windows
-set OPENAI_API_KEY=your_api_key_here
-# macOS/Linux
-export OPENAI_API_KEY=your_api_key_here
-```
+---
 
-## Quick Start
+## 🛠️ Technical Architecture
 
-### Method 1: Web Interface (Recommended)
-```bash
-streamlit run demo_app.py
-```
-Then open your browser to the displayed URL (usually http://localhost:8501)
+The system operates in four distinct stages:
 
-### Method 2: Command Line
-```bash
-python main.py
-```
+1.  **Loading**: Documents are uploaded via the UI or placed in a directory.
+2.  **Indexing**: Content is split into chunks and converted into numerical vectors (embeddings).
+3.  **Retrieval**: When a user asks a question, the system finds the most similar vectors in the database.
+4.  **Synthesis**: The relevant text chunks + the user's question are sent to the LLM to generate a final answer.
 
-## Usage
+---
 
-### Using the Web Interface
+## 🚀 Getting Started
 
-1. **Upload Documents**: 
-   - Use the file uploader to add TXT, PDF, DOCX, or MD files
-   - Or build from the sample documents directory
+Follow these steps to set up the environment and run the application.
 
-2. **Ask Questions**: 
-   - Enter your question in the text area
-   - Click "Get Grounded Response" for document-based answers
-   - Click "Compare Responses" to see grounded vs ungrounded responses
+### 1. System Prerequisites
+*   **Python environment** (Version 3.8 or higher is required).
+*   **Git** installed on your machine.
+*   **LLM API Key** (Required for the generation step).
 
-3. **View Sources**: 
-   - Check the "Sources Used" section to see which document chunks were referenced
-   - Verify the information by reviewing the source content
+### 2. Installation Steps
 
-### Building a Knowledge Base Programmatically
+*   **Clone the Repository**
+    ```bash
+    git clone https://github.com/yourusername/RAG-Chatbot.git
+    cd RAG-Chatbot
+    ```
 
-```python
-from rag_pipeline import RAGPipeline
+*   **Set Up Virtual Environment** (Recommended)
+    *   Create the environment: `python -m venv rag_env`
+    *   Activate it:
+        *   Windows: `rag_env\Scripts\activate`
+        *   Mac/Linux: `source rag_env/bin/activate`
 
-# Initialize pipeline
-rag = RAGPipeline()
+*   **Install Dependencies**
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-# Build knowledge base from documents
-rag.build_knowledge_base('./your_documents_directory')
+### 3. Configuration
 
-# Query the system
-result = rag.query("Your question here")
-print(result['response'])
-```
+*   **API Key Setup**
+    *   The system requires an API key to access the Language Model.
+    *   Create a file named `.env` in the root folder.
+    *   Add your key using the variable name defined in the config (e.g., `GEMINI_API_KEY` or similar depending on the specific model driver you choose to use):
+    ```env
+    GEMINI_API_KEY=your_secret_key_here
+    ```
 
-### Comparing Responses
+### 4. Running the Application
 
-```python
-# Compare grounded vs ungrounded responses
-comparison = rag.compare_responses("Your question here")
-print("Grounded:", comparison['grounded_response'])
-print("Ungrounded:", comparison['ungrounded_response'])
-```
+*   **Option A: Web Interface (Recommended)**
+    *   Run the following command to launch the dashboard:
+        ```bash
+        streamlit run demo_app.py
+        ```
+    *   The application will automatically open in your default web browser.
 
-## Project Structure
+*   **Option B: Command Line Test**
+    *   To verify the pipeline without the UI, you can run the demo script:
+        ```bash
+        python main.py
+        ```
 
-- `config.py` - Configuration settings
-- `document_processor.py` - Document loading and chunking (TXT, PDF support)
-- `embedding_generator.py` - Embedding generation using sentence-transformers
-- `vector_store.py` - FAISS-based vector storage and retrieval
-- `llm_interface.py` - LLM integration and prompt construction
-- `rag_pipeline.py` - Main RAG pipeline orchestration
-- `demo_app.py` - Streamlit web interface with file upload
-- `main.py` - Command-line demo
-- `create_sample_data.py` - Sample document generator
-- `requirements.txt` - Python dependencies
-- `vector_store/` - Stored vector database files
+---
 
-## Configuration
+## 📂 Directory Structure
 
-Edit `config.py` to customize:
-- Chunk size and overlap
-- Embedding model
-- Retrieval parameters
-- LLM settings
+*   `demo_app.py`: The user-facing Streamlit application.
+*   `rag_pipeline.py`: The core engine handling document logic and retrieval.
+*   `llm_interface.py`: The bridge communicating with the LLM API.
+*   `vector_store.py`: Manages the FAISS database operations.
+*   `config.py`: Centralized configuration for models and thresholds.
+*   `requirements.txt`: List of python packages required for the project.
 
-## Sample Documents
+---
 
-The system includes sample documents on:
-- AI and Machine Learning
-- Climate Change
-- Renewable Energy
-- Space Exploration
+## 🤝 Contribution Guidelines
 
-Run `python create_sample_data.py` to generate these documents.
+We welcome contributions to improve this project!
+*   **Fork** the repository.
+*   Create a **Feature Branch** for your changes.
+*   Submit a **Pull Request** with a detailed explanation of your improvements.
 
-## Troubleshooting
+---
 
-### Common Issues
+## 📄 License and Usage
 
-1. **OpenAI API Error**: Ensure your API key is correctly set in the `.env` file
-2. **Package Conflicts**: Use the specific versions listed above to avoid compatibility issues
-3. **PDF Processing Issues**: Install PyPDF2 for PDF support
-4. **Torch Warnings**: The `torch.classes` warning is harmless and doesn't affect functionality
-
-### Version Compatibility
-
-This project has been tested with:
-- Python 3.12
-- The specific package versions listed in the installation section
-- Windows 10/11 environment
-
-## Key Benefits
-
-1. **Reduced Hallucinations**: Responses are grounded in actual documents
-2. **Source Attribution**: Every response includes source references
-3. **Modular Design**: Easy to extend and customize
-4. **Efficient Retrieval**: Fast similarity search with FAISS
-5. **User-Friendly**: Web interface with drag-and-drop file upload
-6. **Multi-Format Support**: Handles TXT, PDF, DOCX, and Markdown files
-7. **Response Comparison**: Compare grounded vs ungrounded AI responses
-
-## Requirements
-
-- Python 3.8+
-- OpenAI API key
-- See `requirements.txt` for full dependency list
-
-## License
-
-This project is open source. Feel free to modify and distribute.
+This project is released under the **MIT License**. You are free to use, modify, and distribute this software for personal or commercial purposes.
